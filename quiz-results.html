@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudLearn - Quiz Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4da6ff;
+            --primary-dark: #003366;
+            --bg: #e6f2ff;
+            --text: #1a1a1a;
+            --card-bg: #ffffff;
+            --border: #b3d1ff;
+            --shadow: rgba(0, 51, 102, 0.1);
+            --success: #28a745;
+            --error: #dc3545;
+            --warning: #ffc107;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .results-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 8px 30px var(--shadow);
+            overflow: hidden;
+        }
+
+        .results-header {
+            background: linear-gradient(135deg, var(--success), #20c997);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .trophy-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .results-title {
+            font-size: 2.5rem;
+            margin: 0 0 0.5rem 0;
+            font-weight: 800;
+        }
+
+        .quiz-title {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .score-section {
+            padding: 3rem 2rem;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .score-circle {
+            position: relative;
+            width: 200px;
+            height: 200px;
+        }
+
+        .score-circle svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .score-circle .circle-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 8;
+        }
+
+        .score-circle .circle-progress {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 565.48;
+            stroke-dashoffset: 565.48;
+            animation: drawCircle 2s ease-out forwards;
+        }
+
+        @keyframes drawCircle {
+            to {
+                stroke-dashoffset: calc(565.48 - (565.48 * var(--progress)) / 100);
+            }
+        }
+
+        .score-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .score-percentage {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 1rem;
+            color: var(--text);
+            margin-top: 0.5rem;
+        }
+
+        .score-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 2rem;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .score-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+            line-height: 1;
+        }
+
+        .score-item-label {
+            font-size: 1rem;
+            color: var(--text);
+            margin-top: 0.5rem;
+        }
+
+        .results-body {
+            padding: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .questions-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .question-result {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-left: 5px solid var(--border);
+        }
+
+        .question-result.correct {
+            border-left-color: var(--success);
+            background: rgba(40, 167, 69, 0.05);
+        }
+
+        .question-result.incorrect {
+            border-left-color: var(--error);
+            background: rgba(220, 53, 69, 0.05);
+        }
+
+        .question-result.unanswered {
+            border-left-color: var(--warning);
+            background: rgba(255, 193, 7, 0.05);
+        }
+
+        .question-number {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 2rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-right: 1rem;
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .answer-section {
+            display: grid;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .answer-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .answer-icon {
+            width: 1.2rem;
+            text-align: center;
+        }
+
+        .correct-answer {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .incorrect-answer {
+            color: var(--error);
+            font-weight: 600;
+        }
+
+        .unanswered-text {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .actions-section {
+            padding: 2rem;
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: var(--text);
+            color: white;
+        }
+
+        .performance-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .badge-excellent {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .badge-good {
+            background: rgba(23, 162, 184, 0.1);
+            color: #17a2b8;
+            border: 1px solid #17a2b8;
+        }
+
+        .badge-fair {
+            background: rgba(255, 193, 7, 0.1);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .badge-poor {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--error);
+            border: 1px solid var(--error);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loading-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .results-header {
+                padding: 2rem 1rem;
+            }
+
+            .results-title {
+                font-size: 2rem;
+            }
+
+            .score-section {
+                padding: 2rem 1rem;
+                flex-direction: column;
+                gap: 2rem;
+            }
+
+            .score-circle {
+                width: 150px;
+                height: 150px;
+            }
+
+            .score-percentage {
+                font-size: 2.5rem;
+            }
+
+            .score-details {
+                grid-template-columns: 1fr 1fr;
+                gap: 1rem;
+            }
+
+            .results-body {
+                padding: 1rem;
+            }
+
+            .actions-section {
+                padding: 1rem;
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h3>Loading Results...</h3>
+            <p>Please wait while we prepare your quiz results.</p>
+        </div>
+    </div>
+
+    <div class="results-container" id="resultsContainer" style="display: none;">
+        <!-- Results Header -->
+        <div class="results-header">
+            <div class="trophy-icon">🏆</div>
+            <h1 class="results-title">Quiz Completed!</h1>
+            <p class="quiz-title" id="quizTitle">Loading...</p>
+        </div>
+
+        <!-- Score Section -->
+        <div class="score-section">
+            <div class="score-circle" style="--progress: 0" id="scoreCircle">
+                <svg>
+                    <circle class="circle-bg" cx="100" cy="100" r="90"></circle>
+                    <circle class="circle-progress" cx="100" cy="100" r="90"></circle>
+                </svg>
+                <div class="score-text">
+                    <div class="score-percentage" id="scorePercentage">0%</div>
+                    <div class="score-label">Score</div>
+                </div>
+            </div>
+            
+            <div class="score-details">
+                <div class="score-item">
+                    <span class="score-number" id="correctCount">0</span>
+                    <div class="score-item-label">Correct</div>
+                </div>
+                <div class="score-item">
+                    <span class="score-number" id="incorrectCount">0</span>
+                    <div class="score-item-label">Incorrect</div>
+                </div>
+                <div class="score-item">
+                    <span class="score-number" id="totalCount">0</span>
+                    <div class="score-item-label">Total</div>
+                </div>
+                <div class="score-item">
+                    <span class="score-number" id="timeSpent">0:00</span>
+                    <div class="score-item-label">Time Spent</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Badge -->
+        <div style="text-align: center;">
+            <div class="performance-badge" id="performanceBadge">Good Performance</div>
+        </div>
+
+        <!-- Results Body -->
+        <div class="results-body">
+            <h2 class="section-title">
+                📋 Detailed Results
+            </h2>
+            
+            <div class="questions-list" id="questionsList">
+                <!-- Questions will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Actions Section -->
+        <div class="actions-section">
+            <a href="dashboard.html" class="btn btn-primary">
+                🏠 Back to Dashboard
+            </a>
+            <button onclick="window.print()" class="btn btn-secondary">
+                🖨️ Print Results
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+        import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBPaObqxF9u0TgNIoj4Bk-lOkAS1HJm2vk",
+            authDomain: "cloudlearn-46130.firebaseapp.com",
+            databaseURL: "https://cloudlearn-46130-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "cloudlearn-46130",
+            storageBucket: "cloudlearn-46130.appspot.com",
+            messagingSenderId: "760698685738",
+            appId: "1:760698685738:web:5fdea50b166e3a9daef653"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // Get result ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const resultId = urlParams.get('resultId');
+
+        if (!resultId) {
+            alert('Result ID not found. Redirecting to dashboard.');
+            window.location.href = 'dashboard.html';
+        }
+
+        // Authentication check
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                loadResults(user.uid);
+            } else {
+                window.location.href = 'auth.html';
+            }
+        });
+
+        async function loadResults(userId) {
+            try {
+                const resultRef = ref(db, `quizResults/${userId}/${resultId}`);
+                const snapshot = await get(resultRef);
+                
+                if (snapshot.exists()) {
+                    const result = snapshot.val();
+                    displayResults(result);
+                } else {
+                    alert('Results not found. Redirecting to dashboard.');
+                    window.location.href = 'dashboard.html';
+                }
+            } catch (error) {
+                console.error('Error loading results:', error);
+                alert('Error loading results. Please try again.');
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        function displayResults(result) {
+            // Set basic information
+            document.getElementById('quizTitle').textContent = result.quizTitle;
+            document.getElementById('scorePercentage').textContent = `${result.percentage}%`;
+            document.getElementById('correctCount').textContent = result.score;
+            document.getElementById('incorrectCount').textContent = result.totalQuestions - result.score;
+            document.getElementById('totalCount').textContent = result.totalQuestions;
+            
+            // Format time spent
+            const minutes = Math.floor(result.timeSpent / 60);
+            const seconds = result.timeSpent % 60;
+            document.getElementById('timeSpent').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Set progress circle
+            const scoreCircle = document.getElementById('scoreCircle');
+            scoreCircle.style.setProperty('--progress', result.percentage);
+            
+            // Set performance badge
+            const badge = document.getElementById('performanceBadge');
+            if (result.percentage >= 90) {
+                badge.textContent = 'Excellent Performance!';
+                badge.className = 'performance-badge badge-excellent';
+            } else if (result.percentage >= 75) {
+                badge.textContent = 'Good Performance!';
+                badge.className = 'performance-badge badge-good';
+            } else if (result.percentage >= 60) {
+                badge.textContent = 'Fair Performance';
+                badge.className = 'performance-badge badge-fair';
+            } else {
+                badge.textContent = 'Needs Improvement';
+                badge.className = 'performance-badge badge-poor';
+            }
+
+            // Display questions
+            displayQuestions(result.results);
+            
+            // Show results container and hide loading
+            document.getElementById('loadingOverlay').classList.add('hidden');
+            document.getElementById('resultsContainer').style.display = 'block';
+            
+            // Trigger circle animation
+            setTimeout(() => {
+                scoreCircle.querySelector('.circle-progress').style.animation = 'drawCircle 2s ease-out forwards';
+            }, 100);
+        }
+
+        function displayQuestions(results) {
+            const container = document.getElementById('questionsList');
+            let questionNumber = 1;
+            
+            container.innerHTML = '';
+            
+            Object.entries(results).forEach(([questionId, result]) => {
+                const questionDiv = document.createElement('div');
+                
+                let statusClass = 'unanswered';
+                let statusIcon = '⚠️';
+                let answerText = 'Not answered';
+                
+                if (result.userAnswer !== 'Not answered') {
+                    if (result.isCorrect) {
+                        statusClass = 'correct';
+                        statusIcon = '✅';
+                        answerText = `Your answer: ${result.userAnswer} - ${result.options[result.userAnswer]}`;
+                    } else {
+                        statusClass = 'incorrect';
+                        statusIcon = '❌';
+                        answerText = `Your answer: ${result.userAnswer} - ${result.options[result.userAnswer]}`;
+                    }
+                }
+                
+                questionDiv.className = `question-result ${statusClass}`;
+                questionDiv.innerHTML = `
+                    <div class="question-text">
+                        <span class="question-number">${questionNumber}</span>
+                        ${result.question}
+                    </div>
+                    <div class="answer-section">
+                        <div class="answer-row">
+                            <span class="answer-icon">${statusIcon}</span>
+                            <span class="${statusClass === 'correct' ? 'correct-answer' : statusClass === 'incorrect' ? 'incorrect-answer' : 'unanswered-text'}">${answerText}</span>
+                        </div>
+                        ${statusClass === 'incorrect' || statusClass === 'unanswered' ? `
+                            <div class="answer-row">
+                                <span class="answer-icon">✓</span>
+                                <span class="correct-answer">Correct answer: ${result.correctAnswer} - ${result.options[result.correctAnswer]}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                container.appendChild(questionDiv);
+                questionNumber++;
+            });
+        }
+    </script>
+</body>
+</html>

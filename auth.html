@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title> | Login & Signup</title>
+  <style>
+    /* Background image & basic styling */
+    body, html {
+      margin: 0; padding: 0; height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: url('background1.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 2.5rem 3rem;
+      border-radius: 25px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+      max-width: 600px;
+      width: 90%;
+      text-align: center;
+      color: #fff;
+      transition: all 0.3s ease-in-out;
+    }
+
+    img.logo {
+      width: 100px;
+      margin-bottom: 1rem;
+    }
+
+    h1, h2 {
+      margin: 0 0 1rem 0;
+      text-shadow: 1px 1px 6px rgba(0,0,0,0.7);
+    }
+
+    p {
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+      color: #f0f0f0;
+    }
+
+    /* Slide containers */
+    .slide {
+      display: none;
+      animation: fadeIn 0.7s ease;
+    }
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+
+    /* Input & button styling */
+    input, select {
+      padding: 12px;
+      margin: 8px 0;
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+      background-color: #fff;
+      color: #333;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    button {
+      padding: 12px 24px;
+      margin-top: 12px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 25px;
+      background-color: #0072ff;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.3s ease-in-out;
+      width: 100%;
+    }
+
+    button:hover {
+      background-color: #005fcc;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Navigation buttons */
+    .nav-buttons {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-buttons button {
+      width: auto;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
+    ul {
+      text-align: left;
+      margin: 0 auto;
+      padding-left: 20px;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <img class="logo" src="https://img.icons8.com/clouds/100/cloud.png" alt="CloudLearn Logo">
+
+    <!-- Slide 1: Home -->
+    <div class="slide active" id="slide-home">
+      <h1>Welcome to Virtual class</h1>
+      <h2> – The Smarter Way to Learn</h2>
+      <p>
+        Experience real-time classes, AI-powered analytics, and seamless collaboration—all in one platform.<br>
+        Virtual classs ensures secure, scalable, and interactive learning for both students and teachers.<br>
+        Upload, enroll, connect, and grow—anytime, anywhere.<br>
+        Welcome to the future of virtual education.
+      </p>
+      
+      <div class="nav-buttons">
+        <button onclick="showSlide('signup')">Sign Up</button>
+        <button onclick="showSlide('login')">Log In</button>
+      </div>
+    </div>
+
+    <!-- Slide 2: Signup -->
+    <div class="slide" id="slide-signup">
+      <h2>Create an Account</h2>
+      <input type="text" id="signup-name" placeholder="Full Name" />
+      <input type="email" id="signup-email" placeholder="Email" />
+      <input type="password" id="signup-password" placeholder="Password" />
+      <select id="signup-role">
+        <option value="student">Student</option>
+        <option value="teacher">Teacher</option>
+      </select>
+      <button onclick="signup()">Sign Up</button>
+      <div class="nav-buttons">
+        <button onclick="showSlide('home')">Back to Home</button>
+        <button onclick="showSlide('login')">Go to Login</button>
+      </div>
+    </div>
+
+    <!-- Slide 3: Login -->
+    <div class="slide" id="slide-login">
+      <h2>Login</h2>
+      <input type="email" id="login-email" placeholder="Email" />
+      <input type="password" id="login-password" placeholder="Password" />
+      <button onclick="login()">Log In</button>
+      <div class="nav-buttons">
+        <button onclick="showSlide('home')">Back to Home</button>
+        <button onclick="showSlide('signup')">Go to Sign Up</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+    import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBPaObqxF9u0TgNIoj4Bk-lOkAS1HJm2vk",
+      authDomain: "cloudlearn-46130.firebaseapp.com",
+      databaseURL: "https://cloudlearn-46130-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "cloudlearn-46130",
+      storageBucket: "cloudlearn-46130.appspot.com",
+      messagingSenderId: "760698685738",
+      appId: "1:760698685738:web:5fdea50b166e3a9daef653",
+      measurementId: "G-K4KP2PSHBQ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    window.showSlide = function (slide) {
+      const slides = document.querySelectorAll('.slide');
+      slides.forEach(s => s.classList.remove('active'));
+      document.getElementById(`slide-${slide}`).classList.add('active');
+    };
+
+    window.signup = function () {
+      const name = document.getElementById("signup-name").value.trim();
+      const email = document.getElementById("signup-email").value.trim();
+      const password = document.getElementById("signup-password").value;
+      const role = document.getElementById("signup-role").value;
+
+      if (!name || !email || !password) {
+        alert("Please fill in all fields");
+        return;
+      }
+
+      createUserWithEmailAndPassword(auth, email, password)
+        .then((userCredential) => {
+          const user = userCredential.user;
+          return set(ref(db, "users/" + user.uid), {
+            name: name,
+            email: email,
+            role: role
+          });
+        })
+        .then(() => {
+          alert("Signup successful! You can now log in.");
+          showSlide('login');
+        })
+        .catch((error) => {
+          alert("Signup Error: " + error.message);
+        });
+    };
+
+    window.login = function () {
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      if (!email || !password) {
+        alert("Please fill in both email and password");
+        return;
+      }
+
+      signInWithEmailAndPassword(auth, email, password)
+        .then(() => {
+          alert("Login successful 🎉");
+          window.location.href = "dashboard.html";
+        })
+        .catch((error) => {
+          alert("Login Error: " + error.message);
+        });
+    };
+  </script>
+</body>
+</html>

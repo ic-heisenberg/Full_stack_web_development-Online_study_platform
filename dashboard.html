@@ -1,0 +1,129 @@
+<!-- STUDENT PANEL REMOVED VERSION -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudLearn Dashboard</title>
+</head>
+<body>
+
+  <h1>Welcome to VirtualLearning 🎓</h1>
+
+  <div id="user-info">
+    <h2>User Info</h2>
+    <p><strong>Name:</strong> <span id="name"></span></p>
+    <p><strong>Email:</strong> <span id="email"></span></p>
+    <p><strong>Role:</strong> <span id="role"></span></p>
+  </div>
+
+  <!-- TEACHER PANEL ONLY -->
+  <div id="teacherPanel" style="display: none;">
+    <h2>Teacher Panel</h2>
+
+    <h3>Add Course</h3>
+    <input type="text" id="newCourseName" placeholder="Course Name">
+    <input type="text" id="newCourseDescription" placeholder="Course Description">
+    <button onclick="addCourse()">Add Course</button>
+
+    <h3>Your Courses</h3>
+    <ul id="offeredCourses"></ul>
+  </div>
+
+  <button onclick="logout()">Logout</button>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  databaseURL: "YOUR_DATABASE_URL",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    const userRef = ref(db, 'users/' + user.uid);
+    get(userRef).then((snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.val();
+        document.getElementById("name").innerText = data.name;
+        document.getElementById("email").innerText = data.email;
+        document.getElementById("role").innerText = data.role;
+
+        // SHOW ONLY TEACHER PANEL
+        if (data.role === "teacher") {
+          document.getElementById("teacherPanel").style.display = "block";
+          loadTeacherCourses(user.uid);
+        }
+      }
+    });
+  } else {
+    window.location.href = "auth.html";
+  }
+});
+
+window.logout = function () {
+  signOut(auth).then(() => {
+    window.location.href = "auth.html";
+  });
+};
+
+window.addCourse = function () {
+  const courseName = document.getElementById("newCourseName").value;
+  const courseDescription = document.getElementById("newCourseDescription").value;
+  const teacherId = auth.currentUser.uid;
+  const courseId = Date.now().toString();
+
+  if (!courseName || !courseDescription) {
+    alert("Please fill in all fields");
+    return;
+  }
+
+  set(ref(db, 'courses/' + courseId), {
+    courseName,
+    courseDescription,
+    teacherId
+  }).then(() => {
+    alert("Course added!");
+    loadTeacherCourses(teacherId);
+  });
+};
+
+function loadTeacherCourses(uid) {
+  const list = document.getElementById("offeredCourses");
+  list.innerHTML = "";
+
+  get(ref(db, 'courses')).then((snapshot) => {
+    const courses = snapshot.val();
+    for (let id in courses) {
+      if (courses[id].teacherId === uid) {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <strong>${courses[id].courseName}</strong>
+          <button onclick="deleteCourse('${id}')">Delete</button>
+        `;
+        list.appendChild(li);
+      }
+    }
+  });
+}
+
+window.deleteCourse = function(courseId) {
+  remove(ref(db, 'courses/' + courseId)).then(() => {
+    loadTeacherCourses(auth.currentUser.uid);
+  });
+};
+</script>
+
+</body>
+</html>

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudLearn - Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4da6ff;
+            --primary-dark: #003366;
+            --bg: #e6f2ff;
+            --text: #1a1a1a;
+            --card-bg: #ffffff;
+            --border: #b3d1ff;
+            --shadow: rgba(0, 51, 102, 0.1);
+            --success: #28a745;
+            --error: #dc3545;
+            --warning: #ffc107;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            min-height: 100vh;
+            box-shadow: 0 0 20px var(--shadow);
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .quiz-title {
+            font-size: 2rem;
+            margin: 0 0 0.5rem 0;
+            font-weight: 800;
+        }
+
+        .quiz-description {
+            opacity: 0.9;
+            margin: 0 0 1.5rem 0;
+            font-size: 1.1rem;
+        }
+
+        .quiz-meta {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            font-weight: 600;
+        }
+
+        .quiz-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .progress-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .progress-bar-container {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: var(--warning);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .timer {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--warning);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quiz-body {
+            padding: 2rem;
+        }
+
+        .question-container {
+            margin-bottom: 2rem;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-number {
+            background: var(--primary);
+            color: white;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        .options-container {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .option {
+            position: relative;
+        }
+
+        .option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .option-label {
+            display: block;
+            padding: 1.2rem 1.5rem;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-label:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .option input[type="radio"]:checked + .option-label {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .option-letter {
+            display: inline-block;
+            width: 2.5rem;
+            height: 2.5rem;
+            background: var(--card-bg);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 2.5rem;
+            margin-right: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .option input[type="radio"]:checked + .option-label .option-letter {
+            background: white;
+            color: var(--primary);
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 3rem;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: var(--text);
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loading-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .time-warning {
+            color: var(--error) !important;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 768px) {
+            .quiz-header {
+                padding: 1.5rem 1rem;
+            }
+
+            .quiz-title {
+                font-size: 1.5rem;
+            }
+
+            .quiz-meta {
+                gap: 1rem;
+            }
+
+            .progress-section {
+                padding: 1rem;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .quiz-body {
+                padding: 1rem;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .option-label {
+                padding: 1rem;
+            }
+
+            .navigation-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <!-- Quiz Header -->
+        <div class="quiz-header">
+            <h1 class="quiz-title" id="quizTitle">Loading Quiz...</h1>
+            <p class="quiz-description" id="quizDescription"></p>
+            <div class="quiz-meta">
+                <div class="quiz-meta-item">
+                    <span>📝</span>
+                    <span id="totalQuestions">0 Questions</span>
+                </div>
+                <div class="quiz-meta-item">
+                    <span>⏱️</span>
+                    <span id="timeLimit">0 Minutes</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-section">
+            <div class="progress-bar-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div style="margin-top: 0.5rem; font-weight: 600;">
+                    Question <span id="currentQuestion">1</span> of <span id="totalQuestionsCount">0</span>
+                </div>
+            </div>
+            <div class="timer" id="timer">
+                <span>⏰</span>
+                <span id="timeRemaining">00:00</span>
+            </div>
+        </div>
+
+        <!-- Quiz Body -->
+        <div class="quiz-body">
+            <div class="question-container" id="questionContainer">
+                <!-- Questions will be loaded here -->
+            </div>
+
+            <div class="navigation-buttons">
+                <button class="btn btn-secondary hidden" id="prevBtn" onclick="previousQuestion()">
+                    ⬅️ Previous
+                </button>
+                <div></div>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">
+                    Next ➡️
+                </button>
+                <button class="btn btn-success hidden" id="submitBtn" onclick="submitQuiz()">
+                    Submit Quiz 🏁
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h3>Loading Quiz...</h3>
+            <p>Please wait while we prepare your quiz.</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+        import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBPaObqxF9u0TgNIoj4Bk-lOkAS1HJm2vk",
+            authDomain: "cloudlearn-46130.firebaseapp.com",
+            databaseURL: "https://cloudlearn-46130-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "cloudlearn-46130",
+            storageBucket: "cloudlearn-46130.appspot.com",
+            messagingSenderId: "760698685738",
+            appId: "1:760698685738:web:5fdea50b166e3a9daef653"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // Global variables
+        let currentQuiz = null;
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = {};
+        let timeRemaining = 0;
+        let timerInterval = null;
+        let quizStartTime = null;
+
+        // Get quiz ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const quizId = urlParams.get('quizId');
+
+        console.log('Quiz ID from URL:', quizId);
+
+        if (!quizId) {
+            alert('Quiz ID not found in URL. Please access the quiz from the dashboard.');
+            window.location.href = 'dashboard.html';
+        }
+
+        // Authentication check
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                loadQuiz();
+            } else {
+                window.location.href = 'auth.html';
+            }
+        });
+
+        async function loadQuiz() {
+            try {
+                console.log('Loading quiz with ID:', quizId);
+                const quizRef = ref(db, `quizzes/${quizId}`);
+                const snapshot = await get(quizRef);
+                
+                console.log('Quiz snapshot exists:', snapshot.exists());
+                
+                if (snapshot.exists()) {
+                    currentQuiz = snapshot.val();
+                    console.log('Loaded quiz data:', currentQuiz);
+                    
+                    // Check if quiz has questions
+                    if (!currentQuiz.questions) {
+                        alert('This quiz has no questions yet. Please contact your teacher to add questions.');
+                        window.location.href = 'dashboard.html';
+                        return;
+                    }
+                    
+                    questions = Object.entries(currentQuiz.questions).map(([id, data]) => ({
+                        id,
+                        ...data
+                    }));
+                    
+                    console.log('Loaded questions:', questions);
+                    
+                    if (questions.length === 0) {
+                        alert('This quiz has no questions yet. Please contact your teacher to add questions.');
+                        window.location.href = 'dashboard.html';
+                        return;
+                    }
+
+                    initializeQuiz();
+                } else {
+                    alert('Quiz not found in database. Please check if the quiz still exists.');
+                    window.location.href = 'dashboard.html';
+                }
+            } catch (error) {
+                console.error('Error loading quiz:', error);
+                alert('Error loading quiz: ' + error.message);
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        function initializeQuiz() {
+            // Set quiz information
+            document.getElementById('quizTitle').textContent = currentQuiz.title;
+            document.getElementById('quizDescription').textContent = currentQuiz.description;
+            document.getElementById('totalQuestions').textContent = `${questions.length} Questions`;
+            document.getElementById('timeLimit').textContent = `${currentQuiz.timeLimit} Minutes`;
+            document.getElementById('totalQuestionsCount').textContent = questions.length;
+
+            // Initialize timer
+            timeRemaining = currentQuiz.timeLimit * 60; // Convert to seconds
+            quizStartTime = Date.now();
+            
+            // Hide loading overlay
+            document.getElementById('loadingOverlay').classList.add('hidden');
+            
+            // Start timer
+            startTimer();
+            
+            // Display first question
+            displayQuestion();
+        }
+
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 60) { // Last minute warning
+                    document.getElementById('timer').classList.add('time-warning');
+                }
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    autoSubmitQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timeRemaining').textContent = timeString;
+        }
+
+        function displayQuestion() {
+            const question = questions[currentQuestionIndex];
+            const container = document.getElementById('questionContainer');
+            
+            // Update progress
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            
+            // Create question HTML
+            container.innerHTML = `
+                <div class="question-header">
+                    <div class="question-number">${currentQuestionIndex + 1}</div>
+                </div>
+                <div class="question-text">${question.questionText}</div>
+                <div class="options-container">
+                    ${Object.entries(question.options).map(([letter, text]) => `
+                        <div class="option">
+                            <input type="radio" name="question${currentQuestionIndex}" id="q${currentQuestionIndex}${letter}" value="${letter}" ${userAnswers[question.id] === letter ? 'checked' : ''}>
+                            <label for="q${currentQuestionIndex}${letter}" class="option-label">
+                                <span class="option-letter">${letter}</span>
+                                ${text}
+                            </label>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            // Add event listeners to save answers
+            const radioButtons = container.querySelectorAll('input[type="radio"]');
+            radioButtons.forEach(radio => {
+                radio.addEventListener('change', () => {
+                    userAnswers[question.id] = radio.value;
+                });
+            });
+            
+            // Update navigation buttons
+            updateNavigationButtons();
+        }
+
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            // Show/hide previous button
+            if (currentQuestionIndex > 0) {
+                prevBtn.classList.remove('hidden');
+            } else {
+                prevBtn.classList.add('hidden');
+            }
+            
+            // Show/hide next/submit button
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        window.nextQuestion = function() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            }
+        };
+
+        window.previousQuestion = function() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        };
+
+        window.submitQuiz = function() {
+            // Check if all questions are answered
+            const unansweredQuestions = questions.filter(q => !userAnswers[q.id]);
+            
+            if (unansweredQuestions.length > 0) {
+                const proceed = confirm(`You have ${unansweredQuestions.length} unanswered questions. Do you want to submit anyway?`);
+                if (!proceed) return;
+            }
+            
+            calculateAndSaveResults();
+        };
+
+        function autoSubmitQuiz() {
+            alert('Time is up! Your quiz will be submitted automatically.');
+            calculateAndSaveResults();
+        }
+
+        async function calculateAndSaveResults() {
+            clearInterval(timerInterval);
+            
+            // Show loading
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+            document.querySelector('.loading-content h3').textContent = 'Submitting Quiz...';
+            document.querySelector('.loading-content p').textContent = 'Please wait while we calculate your results.';
+            
+            // Calculate score
+            let score = 0;
+            const results = {};
+            
+            questions.forEach(question => {
+                const userAnswer = userAnswers[question.id];
+                const isCorrect = userAnswer === question.correctAnswer;
+                if (isCorrect) score++;
+                
+                results[question.id] = {
+                    question: question.questionText,
+                    userAnswer: userAnswer || 'Not answered',
+                    correctAnswer: question.correctAnswer,
+                    isCorrect: isCorrect,
+                    options: question.options
+                };
+            });
+            
+            // Save results to Firebase
+            const userId = auth.currentUser.uid;
+            const resultId = Date.now().toString();
+            const quizResult = {
+                quizId: quizId,
+                quizTitle: currentQuiz.title,
+                score: score,
+                totalQuestions: questions.length,
+                percentage: Math.round((score / questions.length) * 100),
+                completedAt: new Date().toISOString(),
+                timeSpent: Math.round((Date.now() - quizStartTime) / 1000),
+                results: results
+            };
+            
+            try {
+                const resultRef = ref(db, `quizResults/${userId}/${resultId}`);
+                await set(resultRef, quizResult);
+                
+                // Redirect to results page
+                window.location.href = `quiz-results.html?resultId=${resultId}`;
+            } catch (error) {
+                console.error('Error saving quiz results:', error);
+                alert('Error saving quiz results. Please try again.');
+                document.getElementById('loadingOverlay').classList.add('hidden');
+            }
+        }
+
+        // Prevent page refresh during quiz
+        window.addEventListener('beforeunload', (e) => {
+            if (timerInterval) {
+                e.preventDefault();
+                e.returnValue = 'You have an active quiz. Are you sure you want to leave?';
+                return 'You have an active quiz. Are you sure you want to leave?';
+            }
+        });
+    </script>
+</body>
+</html>
